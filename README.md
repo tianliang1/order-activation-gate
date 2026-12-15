@@ -1,5 +1,8 @@
 # order-activation-gate
 
+[![CI](https://github.com/tianliang1/order-activation-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/tianliang1/order-activation-gate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sell a digital product on a marketplace whose auto-delivery only supports
 **one fixed link + access code for every buyer** — no per-order license
 keys. Buyers activate with the shared access code plus **their own order
@@ -116,6 +119,13 @@ npm run build   # embed gate/content HTML into dist/worker.js
 
 部署步骤见上方 Quick start；把你的产品页放为 `src/content.html`，
 建 KV、设 `ACCESS_CODE`/`ADMIN_KEY` 两个密钥，`npm run deploy` 即可。
+
+## Roadmap
+
+- [ ] Node.js edition (self-host without Cloudflare)
+- [ ] Admin web UI (orders, reset, rotate code without curl)
+- [ ] Per-product access codes (sell several products from one worker)
+- [ ] Activation analytics (daily activations, device-limit hits)
 
 ## License
 

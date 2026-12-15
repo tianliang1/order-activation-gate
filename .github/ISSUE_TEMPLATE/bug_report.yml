@@ -1,0 +1,21 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Marketplace / platform
+      description: e.g. Xiaohongshu shop, Xianyu, Taobao, Gumroad
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: MAX_DEVICES / ORDER_PATTERN if customized. Never paste your ACCESS_CODE or ADMIN_KEY.
