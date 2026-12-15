@@ -1,0 +1,15 @@
+# Copy to wrangler.toml and fill in your KV namespace id.
+# Create the namespace first:  wrangler kv namespace create GATE_KV
+name = "order-activation-gate"
+main = "dist/worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "GATE_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+MAX_DEVICES = "2"
+# Set the secrets instead of putting them here:
+#   wrangler secret put ACCESS_CODE
+#   wrangler secret put ADMIN_KEY

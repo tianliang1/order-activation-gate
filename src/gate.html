@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activate your purchase</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: #f6f3f0; color: #2d262a; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  .card { width: min(92vw, 420px); background: #fff; border-radius: 20px; padding: 36px 30px;
+          box-shadow: 0 12px 40px rgba(90, 60, 80, .12); }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p.sub { margin: 0 0 24px; color: #8c6e78; font-size: 14px; line-height: 1.6; }
+  label { display: block; font-size: 13px; color: #8c6e78; margin: 16px 0 6px; }
+  input { width: 100%; padding: 13px 14px; font-size: 16px; border: 1px solid #e3d5da; border-radius: 12px; outline: none; }
+  input:focus { border-color: #c98aa5; }
+  button { width: 100%; margin-top: 24px; padding: 14px; font-size: 16px; border: 0; border-radius: 12px;
+           background: #964664; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; }
+  .msg { margin-top: 16px; font-size: 14px; line-height: 1.6; display: none; }
+  .msg.err { color: #b03a4b; display: block; }
+  .msg.ok { color: #46785a; display: block; }
+  .foot { margin-top: 22px; font-size: 12px; color: #b39aa3; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Activate your purchase</h1>
+  <p class="sub">Enter the access code from your delivery message and your order number. One order can be used on up to 2 devices.</p>
+  <label for="code">Access code</label>
+  <input id="code" autocomplete="off" placeholder="e.g. DEMO2026">
+  <label for="order">Order number</label>
+  <input id="order" autocomplete="off" placeholder="Copy the full order number">
+  <button id="go">Activate</button>
+  <div class="msg" id="msg"></div>
+  <p class="foot">Already activated on this device? You will be taken straight to your content.</p>
+</div>
+<script>
+  // Stable per-device id, generated once and kept in localStorage.
+  function deviceId() {
+    let id = localStorage.getItem("oag-device-id");
+    if (!id) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("oag-device-id", id);
+    }
+    return id;
+  }
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("go");
+  function show(text, ok) { msg.textContent = text; msg.className = "msg " + (ok ? "ok" : "err"); }
+  async function openContent(token) {
+    const res = await fetch("/api/content", { headers: { "x-token": token } });
+    if (!res.ok) return false;
+    document.open(); document.write(await res.text()); document.close();
+    return true;
+  }
+  // Returning buyer on an already-bound device: skip the form.
+  (async () => {
+    const token = localStorage.getItem("oag-token");
+    if (token) await openContent(token);
+  })();
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; show("", true); msg.className = "msg";
+    try {
+      const res = await fetch("/api/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accessCode: document.getElementById("code").value,
+          orderNo: document.getElementById("order").value,
+          deviceId: deviceId(),
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) { show(data.message || "Activation failed.", false); return; }
+      localStorage.setItem("oag-token", data.token);
+      show("Activated. Loading your content…", true);
+      await openContent(data.token);
+    } catch (e) {
+      show("Network error. Please try again.", false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
