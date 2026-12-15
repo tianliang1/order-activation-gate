@@ -12,6 +12,10 @@ content is only served after activation.
 Runs on **Cloudflare Workers + KV** (free tier is enough for most indie
 sellers). Zero dependencies, ~200 lines.
 
+**Live demo:** https://order-activation-gate-demo.sky-radar.workers.dev/
+— access code `DEMO2026`, use any 12–32 character order number
+(e.g. `2026121500012345`).
+
 ## The problem
 
 Many marketplaces (Xiaohongshu shop, Xianyu, Taobao digital goods, …)
